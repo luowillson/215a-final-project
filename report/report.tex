@@ -15,14 +15,14 @@
 \newcommand{\fillin}[1]{\textcolor{red}{[#1]}}
 
 \title{EE 215A Final Project:\\ Fully-Differential High-Speed High-Precision Amplifier}
-\author{Willson Luo \and \fillin{Name 2}}
+\author{Willson Luo \and Jessi Angeles}
 \date{December 7, 2026}
 
 \begin{document}
 \maketitle
 \vspace{-1.5em}
 \noindent Design~1 (8\,mW budget, minimum 1\% settling time) was designed by Willson Luo.
-Design~2 (40\,ns settling time, minimum power) was designed by \fillin{Name 2}.
+Design~2 (40\,ns settling time, minimum power) was designed by Jessi Angeles.
 
 %======================================================================
 \section{Design 1: Minimum Settling Time at 8\,mW}
@@ -220,9 +220,25 @@ On-chip resistance & $\le 100$\,k$\Omega$ & 99.91\,k$\Omega$\\
 %======================================================================
 \fillin{Partner's design: pages 5--8 (4 pages, matching Design~1), with the comparison on page 9.}
 
+
+\begin{center}
+\centering\small
+\captionof{table}{Design~1 final results.}
+\begin{tabular}{lcc}
+\toprule
+ & Specification & Result\\
+\midrule
+Gain error & $<2\%$ & 1.42\%\\
+Settling time (fall / rise) & 1\% & 39.67\,ns / 40\,ns\\
+Power & minimize & 1.42\,mW\\
+On-chip resistance & $\le 100$\,k$\Omega$ & 100\,k$\Omega$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
 %======================================================================
 \section{Speed--Power Comparison}
 %======================================================================
-\fillin{Design~1: 4.62\,ns at 8.0\,mW. Design~2: 40\,ns at \_\_\,mW.}
+\fillin{Design~1: 4.62\,ns at 8.0\,mW. Design~2: 40\,ns at 1.42\,mW.}
 
 \end{document}
