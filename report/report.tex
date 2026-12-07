@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[skip=3pt]{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.8}
+
+\graphicspath{{folded_cascode_final_project_images/}}
+\newcommand{\fillin}[1]{\textcolor{red}{[#1]}}
+
+\title{EE 215A Final Project:\\ Fully-Differential High-Speed High-Precision Amplifier}
+\author{Willson Luo \and \fillin{Name 2}}
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+\noindent Design~1 (8\,mW budget, minimum 1\% settling time) was designed by Willson Luo.
+Design~2 (40\,ns settling time, minimum power) was designed by \fillin{Name 2}.
+
+%======================================================================
+\section{Design 1: Minimum Settling Time at 8\,mW}
+%======================================================================
+
+\subsection{Circuit}
+Fig.~\ref{fig:sch}a shows the closed-loop testbench, with $C_S = 4C_F$. $C_F$ was chosen
+with a parametric sweep of the full-scale transient. A larger $C_F$ increases $\beta$ but adds
+$(1-\beta)C_F$ to the load. $C_F = 410$\,fF gave the lowest settling time, so $C_S = 1.64$\,pF;
+both exceed the 0.3\,pF minimum. The bottom-plate parasitic of $C_S$ (C10) is placed on the
+input side, where the ideal source drives it. Placed at the virtual ground instead, it would
+lower $\beta$ from 0.165 to 0.155. The parasitic of $C_F$ (C12) is on the output side,
+so it adds to the load. $R_1 = R_2 = 10$\,G$\Omega$ set the input DC level.
+The op amp (Fig.~\ref{fig:sch}b) is a folded cascode with an NMOS input pair M3/M4, PMOS current
+sources M10/M12, PMOS cascodes M9/M11, and NMOS cascoded sinks M6/M7 and M5/M8.
+An NMOS input pair was chosen for speed: its higher mobility gives more $g_m$ for a given current and input capacitance. The common-mode feedback (CMFB) uses triode
+devices M16/M17 under the tail M13, with their gates connected to the outputs. All currents
+are mirrored from one 102.6\,$\mu$A ideal source.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.374\linewidth}\centering
+\includegraphics[width=\linewidth]{cropped/testbench.png}\caption{Testbench}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.606\linewidth}\centering
+\includegraphics[width=\linewidth]{cropped/schematic.png}\caption{Op amp, bias network and CMFB}
+\end{subfigure}
+\caption{Design~1 schematics.}
+\label{fig:sch}
+\end{figure}
+
+\subsection{Design Process}
+Sizing used the $g_m/I_D$ method in Python. The lookup tables come from Spectre sweeps of
+\texttt{nch\_mac} and \texttt{pch\_mac} over $L$, $V_{GS}$, $|V_{DS}|$ and $|V_{SB}|$. All design
+equations use width-independent ratios, so lengths and inversion levels were fixed before any width.
+In the notebook plots, M1 is the input pair, M3/M5 are the PMOS cascode and source, and M7/M9
+are the NMOS cascode and sink.
+
+\paragraph{1. Non-input devices from the gain requirement.} The closed-loop gain is
+$\frac{C_S}{C_F}\cdot\frac{1}{1+1/(\beta A_0)}$, so a 2\% gain error needs $\beta A_0 \ge 49$
+($A_0 \ge 245$, 48\,dB, at the ideal $\beta = 0.2$). Since the input pair was not yet designed,
+conservative initial estimates $\beta = 0.15$ and $\kappa = 0.9$ were assumed, and the target was
+$\beta A_0 \approx 50$ ($A_0\approx52$\,dB). All non-input devices were given $g_m/I_D = 9$. With
+$V_{DSAT}\approx 2/(g_m/I_D) = 0.22$\,V, the four stacked devices in each output branch need about
+0.89\,V. This fits within the roughly 1\,V left by the $\pm0.4$\,V output swing. The loop gain
+$\beta\kappa g_{m3}(R_{up}\|R_{down})$, with
+$R_{up}\approx(1+g_{m9}/g_{ds9})/(g_{ds10}+g_{ds3})$ and $R_{down}\approx(1+g_{m6}/g_{ds6})/g_{ds5}$,
+was then swept over the PMOS and NMOS lengths (Fig.~\ref{fig:len}). $L_n = 0.35\,\mu$m and
+$L_p = 0.40\,\mu$m sit just above the $\beta A_0 = 50$ contour.
+
+\paragraph{2. Drain voltages.} The headroom budget was then split among the stacked devices.
+The current sources (M10/M12, M5/M8) were assigned $|V_{DS}| = 0.3$\,V, which keeps them
+saturated with margin above $V_{DSAT}\approx0.22$\,V. The cascodes (M9/M11, M6/M7) were given
+0.6\,V. These values were used for every
+later lookup.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.40\linewidth]{cropped/gain_contour_vv.png}
+\caption{Loop gain $\beta A_0$ versus the NMOS and PMOS lengths (red: $\beta A_0 = 50$), using the
+initial estimates $\beta = 0.15$, $\kappa = 0.9$ and $g_m/I_D = 9$ for all non-input devices.}
+\label{fig:len}
+\end{figure}
+
+\paragraph{3. Input pair $g_m/I_D$ and $L$.} With the load devices fixed, the input pair was
+swept for the linear settling time constant
+\begin{equation}
+\tau = \frac{C_L + C_{p,F} + (1-\beta)C_F}{\beta\,\kappa\,g_{m3}},\qquad
+\beta = \frac{C_F}{C_F + C_S + C_{in}},\qquad
+\kappa = \frac{g_{m9}}{g_{m9}+g_{ds10}+g_{ds3}}.
+\end{equation}
+Raising $g_m/I_D$ raises $g_{m3}$, but it also widens M3, so $C_{in}$ grows and $\beta$ falls.
+Over $g_m/I_D = 5$--22 and $L = 0.18$--1\,$\mu$m, $\tau$ has a broad minimum near
+$g_m/I_D = 18$ at $L = 0.18\,\mu$m (Fig.~\ref{fig:sweep}a). $\beta$ and $\kappa$ from the same
+sweep were checked against the initial estimates. $\kappa$ stays between 0.93 and 0.96 everywhere
+(Fig.~\ref{fig:sweep}c), above the assumed 0.9. $\beta$ falls with both $g_m/I_D$ and $L$
+(Fig.~\ref{fig:sweep}b), and at $L = 0.18\,\mu$m it reaches the assumed 0.15 near
+$g_m/I_D\approx19$. The input pair therefore uses $L = 0.18\,\mu$m and $g_m/I_D = 17.5$. This is close to the
+$\tau$ minimum, and $\beta$ there stays at or above the 0.15 assumed in Step~1, so the gain
+estimate remains valid.
+
+\paragraph{4. Input current.} Finally, the current split was swept at a fixed PMOS source
+current. Here $\alpha = I_{D3}/I_{D10}$, and the remainder $1-\alpha$ flows in the cascode branch
+(Fig.~\ref{fig:sweep}d). At small $\alpha$ the input pair is starved of $g_m$. Above about 0.8,
+$g_{m9}$ becomes small and $\kappa$ collapses. $\tau$ is minimized at $\alpha\approx0.69$, where
+$\beta$ and $\kappa$ remain near their estimates. The final design uses $1.348/2.056 = 0.66$.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.448\linewidth}\centering
+\includegraphics[width=\linewidth]{cropped/tau_sweep.png}\caption{$\tau$ versus $g_m/I_D$, one curve per $L$}
+\end{subfigure}\hspace{0.02\linewidth}
+\begin{subfigure}[b]{0.452\linewidth}\centering
+\includegraphics[width=\linewidth]{cropped/beta_contour.png}\caption{$\beta$ (red: initial estimate 0.15)}
+\end{subfigure}\\[4pt]
+\begin{subfigure}[b]{0.449\linewidth}\centering
+\includegraphics[width=\linewidth]{cropped/kappa_contour.png}\caption{$\kappa$ ($\ge 0.9$ everywhere)}
+\end{subfigure}\hspace{0.02\linewidth}
+\begin{subfigure}[b]{0.331\linewidth}\centering
+\includegraphics[width=\linewidth]{cropped/current_split.png}\caption{Current split $\alpha = I_{D3}/I_{D10}$}
+\end{subfigure}
+\caption{Input-pair optimization. These exploratory sweeps used $C_F = 0.6$\,pF and $C_S = 2.4$\,pF.}
+\label{fig:sweep}
+\end{figure}
+
+\paragraph{5. Sizing and biasing.} Nearly the whole 8\,mW goes to the core: 2.06\,mA in each of
+M10/M12. Each width is $W = I_D/(I_D/W)$ at the chosen operating point, implemented as unit
+devices with $W\le 10L$ and a multiplier (Table~\ref{tab:sizes}).
+In the final sizing the PMOS sources M10/M12 were lengthened to $L = 0.8\,\mu$m and the PMOS
+cascodes M9/M11 kept short at $L = 0.2\,\mu$m. This raises the cascode's $g_{m9}$ and lowers
+$g_{ds10}$, which increases $\kappa = g_{m9}/(g_{m9}+g_{ds10}+g_{ds3})$ at the folding node.
+The $V_{GS}$ lookups give $V_{b1} = V_{GS6}+0.3 = 1.055$\,V and
+$V_{b2} = V_{DD}-0.3-|V_{GS9}| = 0.772$\,V; the resistor string produces 1.054\,V and 0.773\,V.
+In each bias mirror the diode device's gate is taken below a series resistor. This sets
+$|V_{DS}|$ of M22 and M21 to about 0.3\,V, matching M10/M12 and M5/M8.
+The CMFB replica (M25, M18/M19) scales the tail branch by 1:28 with $V_{ref} = 1.0$\,V.
+The output common mode was set nominally at 1\,V to give room for the triode devices.
+M16/M17 have their gates at the outputs and their sources at ground, and $V_{th}\approx0.55$\,V,
+so they get about 0.45\,V of overdrive. That is well above their $V_{DS}\approx0.09$\,V, which
+keeps them firmly in triode.
+The total resistance used is 99.91\,k$\Omega$.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Design~1 device sizes and simulated operating point (PMOS values are magnitudes).}
+\label{tab:sizes}
+\begin{tabular}{lcccccc}
+\toprule
+Device & $W/L$ ($\mu$m) & $m$ & $I_D$ (mA) & $|V_{GS}|$ (V) & $|V_{DS}|$ (V) & $|V_{DSAT}|$ (V)\\
+\midrule
+M3, M4 input           & 1.8/0.18 & 200 & 1.348 & 0.59$^\dagger$ & 1.103 & 0.06$^\dagger$\\
+M13 tail               & 3/0.35   & 84  & 2.698 & 0.681 & 0.314 & 0.150\\
+M16, M17 CMFB          & 1.7/0.35 & 28  & 1.349 & --    & 0.089 & triode\\
+M10, M12 PMOS source   & 8/0.8    & 160 & 2.056 & 0.655 & 0.293 & 0.168\\
+M9, M11 PMOS cascode   & 2/0.2    & 61  & 0.708 & 0.734 & 0.562 & 0.125\\
+M6, M7 NMOS cascode    & 3.5/0.35 & 15  & 0.708 & 0.754 & 0.645 & 0.153\\
+M5, M8 NMOS sink       & 2.8/0.35 & 14  & 0.708 & 0.717 & 0.300 & 0.173\\
+\midrule
+M22--M24 bias          & 8/0.8    & 8   & 0.103 & 0.655 & 0.25--0.28 & 0.168\\
+M21 bias               & 2.8/0.35 & 2   & 0.102 & 0.717 & 0.329 & 0.173\\
+M25 / M18, M19 replica & 3/0.35 \,/\, 1.7/0.35 & 3 / 1 & 0.103 & -- & -- & --\\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize $^\dagger$From the lookup table at the simulated bias. Output CM 0.945\,V; $V_{b1} = 1.054$\,V, $V_{b2} = 0.773$\,V.}
+\end{tabular}
+\end{table}
+
+\subsection{Results}
+Fig.~\ref{fig:tran} shows the full-scale test: the inputs step in opposite directions, so
+$V_{out1}-V_{out2}$ swings between about $\pm0.8$\,V. The output settles to $+788.3$\,mV and
+$-788.7$\,mV, a gain error of $(1.6-1.5770)/1.6 = 1.43\%$. With the 1\% bands at $\pm780.5$\,mV
+and $\pm780.8$\,mV, the output settles 4.62\,ns after both the falling and the rising step.
+
+The output derivative (Fig.~\ref{fig:tran}c, one trace per $C_F$ in the sweep) separates
+slewing from linear settling. While the input pair is fully switched, the output current is
+fixed by the bias currents. One output discharges through the 0.708\,mA sink, and the other
+charges with $I_{D10}-I_{D5} = 1.348$\,mA, so $|dV/dt|$ is limited to about
+$2.056\,\text{mA}/3.46\,\text{pF} = 0.59$\,V/ns. The simulated peak is about 0.55\,V/ns.
+Once the differential input falls back within the input pair's linear range, $dV/dt$ decays
+toward zero as the loop settles with time constant $\tau$. That linear tail is the part that
+$\beta$, $\kappa$ and $g_{m3}$ control.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.613\linewidth}\centering
+\includegraphics[width=\linewidth]{cropped/settle_down.png}\caption{Falling step}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.367\linewidth}\centering
+\includegraphics[width=\linewidth]{cropped/settle_up.png}\caption{Rising step}
+\end{subfigure}\\[4pt]
+\begin{subfigure}[b]{0.50\linewidth}\centering
+\includegraphics[width=\linewidth]{cropped/deriv.png}\caption{$d(V_{out1}-V_{out2})/dt$ (V/ns), $C_F$ sweep}
+\end{subfigure}
+\caption{Full-scale transient response (dashed line H1: $0.99\,V_F$).}
+\label{fig:tran}
+\end{figure}
+
+\begin{center}
+\centering\small
+\captionof{table}{Design~1 final results.}
+\begin{tabular}{lcc}
+\toprule
+ & Specification & Result\\
+\midrule
+Gain error & $<2\%$ & 1.43\%\\
+1\% settling time (fall / rise) & minimize & 4.62\,ns / 4.62\,ns\\
+Power & $\le 8$\,mW & 8.00\,mW\\
+On-chip resistance & $\le 100$\,k$\Omega$ & 99.91\,k$\Omega$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+%======================================================================
+\section{Design 2: 40\,ns Settling Time at Minimum Power}
+%======================================================================
+\fillin{Partner's design: pages 5--8 (4 pages, matching Design~1), with the comparison on page 9.}
+
+%======================================================================
+\section{Speed--Power Comparison}
+%======================================================================
+\fillin{Design~1: 4.62\,ns at 8.0\,mW. Design~2: 40\,ns at \_\_\,mW.}
+
+\end{document}

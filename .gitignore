@@ -1,0 +1,25 @@
+__pycache__/
+.DS_Store
+data/lut/*
+*.raw/
+*.psf/
+*.log
+
+# PDK-derived device data (NDA): do not commit
+nmos_data/
+pmos_data/
+data/
+audits/
+report/Project.pdf
+report/folded_cascode_final_project_images/dc_op.png
+
+# LaTeX build files
+*.aux
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Raw device-characteristic plots (NDA)
+**/gds_vs_vds.png
+**/gm_vs_vds.png

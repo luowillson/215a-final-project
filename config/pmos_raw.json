@@ -1,0 +1,31 @@
+{
+  "raw_files": {
+    "ID": "pmos_data/pmos_id.csv",
+    "GM": "pmos_data/pmos_gm.csv",
+    "GDS": "pmos_data/pmos_gds.csv",
+    "CGG": "pmos_data/pmos_cgg.csv",
+    "CGS": "pmos_data/pmos_cgs.csv",
+    "CGD": "pmos_data/pmos_cgd.csv",
+    "VDSAT": "pmos_data/pmos_vdsat.csv",
+    "CDD": "pmos_data/pmos_cdd.csv"
+  },
+  "output": "data/lut/pmos.pkl",
+  "technology": "TSMC180",
+  "device_type": "pmos",
+  "model_name": "unrecorded; confirm PMOS PDK instance model",
+  "reference_width_um": 1.0,
+  "body_bias_parameter": "Vb",
+  "temperature_c": 27.0,
+  "corner": "nominal (assumed same as NMOS; confirm in ADE)",
+  "model_revision": "unrecorded",
+  "simulator": "Spectre; version unrecorded",
+  "assumptions": [
+    "Uses the instructed PMOS setup: total W=1u, one finger and multiplier 1; confirm against the schematic.",
+    "CSV Vb labels are positive reverse body-bias VB-VS magnitudes: 0, 0.2, 0.4, 0.6, 0.8, 1 V. The pygmid VSB coordinate stores these magnitudes. The zero-body slice was verified to match every original raw value exactly.",
+    "The positive CSV X axis is VSG. Positive Vd labels denote VSD magnitudes. In pygmid these are stored as VGS and VDS for API compatibility.",
+    "Temperature 27 C and nominal corner are assumed from the instructed setup, not encoded in the CSVs.",
+    "Raw negative drain current is negated to store positive ID. GM and GDS are already positive and are preserved.",
+    "Capacitances retain their raw signed Spectre values in farads.",
+    "VDSAT is the exported Spectre saturation voltage in V, negated to store a positive magnitude for the PMOS API."
+  ]
+}

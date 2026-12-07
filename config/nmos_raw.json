@@ -1,0 +1,30 @@
+{
+  "raw_files": {
+    "ID": "nmos_data/nmos_id.csv",
+    "GM": "nmos_data/nmos_gm.csv",
+    "GDS": "nmos_data/nmos_gds.csv",
+    "CGG": "nmos_data/nmos_cgg.csv",
+    "CGS": "nmos_data/nmos_cgs.csv",
+    "CGD": "nmos_data/nmos_cgd.csv",
+    "VDSAT": "nmos_data/nmos_vdsat.csv",
+    "CDD": "nmos_data/nmos_cdd.csv"
+  },
+  "output": "data/lut/nmos.pkl",
+  "technology": "TSMC180",
+  "device_type": "nmos",
+  "model_name": "nmos2v_mac",
+  "reference_width_um": 1.0,
+  "body_bias_parameter": "Vb",
+  "temperature_c": 27.0,
+  "corner": "nominal",
+  "model_revision": "unrecorded",
+  "simulator": "Spectre; version unrecorded",
+  "assumptions": [
+    "Same device and reference width as the previous exports: W=1u. Drain bias is read from each CSV header's Vd label; the X axis is the VGS sweep.",
+    "CSV Vb labels are positive reverse VSB=VS-VB magnitudes, with values 0, 0.1, 0.2, 0.4, 0.6, 1 V. The zero-body slice was verified to match every original raw value exactly.",
+    "27 C is the user's expected temperature, not independently verified from simulation metadata.",
+    "W is total device width, with fingers and multiplier both 1; confirm in the schematic.",
+    "ID/GM/GDS/CGG/CGS/CGD are raw SI values. Negative CGS and CGD are preserved as exported, without treating them as positive lumped capacitors.",
+    "VDSAT is the exported Spectre saturation voltage in V, stored as exported."
+  ]
+}
