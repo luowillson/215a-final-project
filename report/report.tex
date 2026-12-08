@@ -65,7 +65,7 @@ are the NMOS cascode and sink.
 $\frac{C_S}{C_F}\cdot\frac{1}{1+1/(\beta A_0)}$, so a 2\% gain error needs $\beta A_0 \ge 49$
 ($A_0 \ge 245$, 48\,dB, at the ideal $\beta = 0.2$). Since the input pair was not yet designed,
 conservative initial estimates $\beta = 0.15$ and $\kappa = 0.9$ were assumed, and the target was
-$\beta A_0 \approx 50$ ($A_0\approx52$\,dB). All non-input devices were given $g_m/I_D = 9$. With
+$\beta A_0 \approx 50$ ($A_0\approx333$, 50.5\,dB). All non-input devices were given $g_m/I_D = 9$. With
 $V_{DSAT}\approx 2/(g_m/I_D) = 0.22$\,V, the four stacked devices in each output branch need about
 0.89\,V. This fits within the roughly 1\,V left by the $\pm0.4$\,V output swing. The loop gain
 $\beta\kappa g_{m3}(R_{up}\|R_{down})$, with
@@ -171,8 +171,8 @@ M25 / M18, M19 replica & 3/0.35 \,/\, 1.7/0.35 & 3 / 1 & 0.103 & -- & -- & --\\
 
 \subsection{Results}
 Fig.~\ref{fig:tran} shows the full-scale test: the inputs step in opposite directions, so
-$V_{out1}-V_{out2}$ swings between about $\pm0.8$\,V. The output settles to $+788.3$\,mV and
-$-788.7$\,mV, a gain error of $(1.6-1.5770)/1.6 = 1.43\%$. With the 1\% bands at $\pm780.5$\,mV
+$V_{out1}-V_{out2}$ swings between about $\pm0.8$\,V. The output settles to $+788.35$\,mV and
+$-788.70$\,mV, a gain error of $(1.6-1.57705)/1.6 = 1.43\%$. With the 1\% bands at $\pm780.5$\,mV
 and $\pm780.8$\,mV, the output settles 4.62\,ns after both the falling and the rising step.
 
 The output derivative (Fig.~\ref{fig:tran}c, one trace per $C_F$ in the sweep) separates
@@ -224,7 +224,7 @@ On-chip resistance & $\le 100$\,k$\Omega$ & 99.91\,k$\Omega$\\
 Design 2 aims to minimize the power consumption of a fully
 differential folded cascode amplifier while achieving a
 1\% large signal settling time of 40ns or less. This design
-operates from a 1.8V supply using the 180nm,
+operates from a 1.8V supply using the 180\,nm
 technology, with a nominal closed-loop gain magnitude of 4
 and a differential output swing of 1.6V$_{\mathrm{pp}}$.
 
@@ -235,7 +235,7 @@ capacitors of 0.12pF and 0.03pF were placed at the input-source and
 output nodes. The minimum capacitor values were chosen to reduce
 capacitive loading and the associated bottom-plate parasitic
 capacitance, supporting the objective of minimizing power
-consumption.The project specifications were satisfied using the minimum values, larger capacitance values were determined to be unnecessary. 
+consumption. The project specifications were satisfied using the minimum values, larger capacitance values were determined to be unnecessary. 
 
 \noindent Feedback resistors of 100 M$\Omega$ were placed in parallel with the feedback capacitors to create a dc feedback path. These resistors allow the voltage at the input to be well defined. The large resistors were selected to minimize the discharge of the feedback capacitors in the time window of 40ns. The resulting nominal RC time constant of
 $R_fC_2=30\,\mu\mathrm{s}$ is much greater than
@@ -251,27 +251,28 @@ All bias currents in the design are derived from one
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.5\linewidth]{cropped/design2sch.png}
-    \caption{Full Schematic of Design 2.}
+    \includegraphics[width=0.8\linewidth]{cropped/design2sch.png}
+    \caption{Full schematic of Design~2.}
+    \label{fig:sch2}
 \end{figure}
 
 \subsection{Design Process}
 The design method for design 2 was based on first order calculations using design techniques from the textbook and the MOSFET characterization completed in the homework. The amplifier was initially designed using the analytical calculations to estimate gain, transconductance, branch current, and device dimensions. These were the baseline and refined through simulations using Cadence.
 
-\paragraph{1. Minimum Open Loop Gain} Having the capacitors appropriately sized, the capacitance values and the max allowed gain error of $2\%$ were used to determine the minimum open loop gain requirement of the amplifier. When accounting for a finite open loop gain and neglecting parasitics, the over all gain is given by $V_{out}/V_{in}= (A_0 C_1)/(C_1 + (1+A_0)C_2)$ = $V_{out}/V_{in} = 4A_0/(5+A_0)$. With the maximum gain error of $2\%$, the closed loop gain requires a magnitude greater than 3.92. $3.92 = 4A_0/(5+A_0)$ , $A_0 = 245$.
+\paragraph{1. Minimum Open Loop Gain} Having the capacitors appropriately sized, the capacitance values and the max allowed gain error of $2\%$ were used to determine the minimum open loop gain requirement of the amplifier. When accounting for a finite open loop gain and neglecting parasitics, the overall gain is given by $V_{out}/V_{in}= (A_0 C_1)/(C_1 + (1+A_0)C_2)$ = $V_{out}/V_{in} = 4A_0/(5+A_0)$. With the maximum gain error of $2\%$, the closed loop gain requires a magnitude greater than 3.92. $3.92 = 4A_0/(5+A_0)$ , $A_0 = 245$.
 A minimum open loop gain of 245V/V or 47.78dB is required. Therefore the initial target was to obtain a gain of 50dB to provide margin. 
 
-\paragraph{2. Settling Time and Transcoductance} The settling time requirement was used to estimate the required transcondutance. This amplifier was approximated as a linear first order system with step response. $V_{out}(t) = V_0(1-e^{-t/\tau})u(t)$. Where $V_0$ is the magnitude of the output voltage transition. For a full output swing transition of 1.6V, the allowable settling error is $0.5\%$ of the total voltage. Making the maximum allowable closed loop time constant 
-$\tau = \dfrac{-40ns}{ln(0.005} = 7.55ns$
-Neglecting parasitic capacitance, the approximate transcondutance is given by,
-$Gm \approx gm_1 = \dfrac{C_L C_1 + C_L C_2 +C_1C_2}{\tau C_2} = 2.2mS$
+\paragraph{2. Settling Time and Transconductance} The settling time requirement was used to estimate the required transconductance. This amplifier was approximated as a linear first order system with step response. $V_{out}(t) = V_0(1-e^{-t/\tau})u(t)$. Where $V_0$ is the magnitude of the output voltage transition. For a full output swing transition of 1.6V, the allowable settling error is $0.5\%$ of the total voltage. Making the maximum allowable closed loop time constant 
+$\tau = \dfrac{-40\,\mathrm{ns}}{\ln(0.005)} = 7.55\,\mathrm{ns}$.
+Neglecting parasitic capacitance, the approximate transconductance is given by,
+$Gm \approx gm_1 = \dfrac{C_L C_1 + C_L C_2 +C_1C_2}{\tau C_2} = 2.2\,\mathrm{mS}$.
 
-The closed loop bandwidth is $f_{CL} = 1/2\pi\tau = 21.08 MHz$  With a feedback factor or $\beta = C_2 / (C_1+C_2) = 0.2$, The required unity gain is approximated to 105.4 MHz. Additionally, with the minimum open loop gain, the required output resistance can be found, $R_out \approx A_0/gm_1 = 114.2 \Omega$.
+The closed loop bandwidth is $f_{CL} = 1/(2\pi\tau) = 21.08$\,MHz. With a feedback factor of $\beta = C_2 / (C_1+C_2) = 0.2$, the required unity-gain frequency is approximately 105.4\,MHz. Additionally, with the minimum open loop gain, the required output resistance can be found, $R_{out} \approx A_0/g_{m1} = 114.2\,\mathrm{k}\Omega$.
 These first order results were the initial targets of the design. 
 
 \paragraph{3. Voltage Headroom and Current Allocation} Assuming an ideal output common mode voltage of 0.9V, the single ended output voltage ranges from 0.5V to 1.3V. This is given by $V_{out,max} \le V_{DD} - 2V_{ov}$ and $V_{out,min} \ge 2V_{ov}$. That means there is about 500mV of voltage headroom for each output cascode stack. An overdrive voltage of 150mV per transistor was chosen, which leaves about 200mV of voltage headroom per cascode stack. The current was estimated using the first order relationship $I_{D1} = (g_{m1} V_{0v})/2 \approx 161\mu A$. Initially the folding branch current was designed to be larger than the input differential pair current, $ I_{D3} = 175\mu A$ and $ I_{D1} = 161\mu A$. Using KCL we can find $ I_{D5} = 175\mu A + 161\mu A = 336\mu A$ and $ I_{D11} = 2\times161\mu A = 322\mu A$. These were the initially chosen currents, however the design is optimized and these values are different in the final design. 
 
-\paragraph{4. Initial Transistor Sizing} The MOSFET characterization from the homework was revisited . Using the first order MOSFET current equation, the MOSFET widths were estimated using the drain current, channel length, and overdrive voltages. $W = W_{ref} \dfrac{I_D}{I_{D,ref}} \dfrac{L}{L_{ref}} (\dfrac{V_{ov,ref}}{V_{ov}})^2$. The reference NMOS and PMOS  widths were $12.3 \mu$ m and $25 \mu$ m, with overdrives of 150mV and 117mV, with drain currents of $150 \mu A$ and channel lengths of 180nm. Initially, all transistors were sized using a channel length of 180nm and an overdrive voltage of 150mV.
+\paragraph{4. Initial Transistor Sizing} The MOSFET characterization from the homework was revisited. Using the first order MOSFET current equation, the MOSFET widths were estimated using the drain current, channel length, and overdrive voltages. $W = W_{ref} \dfrac{I_D}{I_{D,ref}} \dfrac{L}{L_{ref}} (\dfrac{V_{ov,ref}}{V_{ov}})^2$. The reference NMOS and PMOS  widths were $12.3 \mu$ m and $25 \mu$ m, with overdrives of 150mV and 117mV, with drain currents of $150 \mu A$ and channel lengths of 180nm. Initially, all transistors were sized using a channel length of 180nm and an overdrive voltage of 150mV.
 For example, the input transistor width was estimated as,
 $W1 = 12.3\mu m \dfrac{161\mu A}{150\mu A} = 13.2\mu m$
 Also, the PMOS cascode width was estimated using,
@@ -287,14 +288,14 @@ The design optimization process reduced power consumption from about 1.8mW to 1.
 
 \paragraph{6. Sizing and Biasing} The CMFB transistors were sized assuming a triode region of operation with a drain to source voltage of 100mV. These dimensions were also tuned through various design iterations to obtain the desired output common mode voltage. The gate bias of tail M11 was generated using the reference current through M12, while M17/M18 account for the voltage drop across the CMFB transistors. 
 
-One ideal reference current of 35uA was selected, with the remaining bias currents generated using PMOS and NMOS current mirrors. A resistor ladder, with $R_{eq} = 100k \Omega$, consists of the following resistances $50k \Omega$, $1.944k \Omega$, $4.861k \Omega$, and $43.195k \Omega$. This ladder was used to generate the reference common mode voltage of 0.9V and the cascode bias voltages of $V_{b1} = 865mV$ and $V_{b2} = 777.5mV$. The total resistance budget of $100k \Omega$ was used here to minimize power.
+One ideal reference current of 35\,$\mu$A was selected, with the remaining bias currents generated using PMOS and NMOS current mirrors. A resistor ladder, with $R_{eq} = 100k \Omega$, consists of the following resistances $50k \Omega$, $1.944k \Omega$, $4.861k \Omega$, and $43.195k \Omega$. This ladder was used to generate the reference common mode voltage of 0.9V and the cascode bias voltages of $V_{b1} = 865mV$ and $V_{b2} = 777.5mV$. The total resistance budget of $100k \Omega$ was used here to minimize power.
 
-The transistor multipliers were used to obtain the required transistor widths and to meet the width constraint of $W \le 10L$. The final transistor dimensions are presented in table 3.
+The transistor multipliers were used to obtain the required transistor widths and to meet the width constraint of $W \le 10L$. The final transistor dimensions are presented in Table~\ref{tab:sizes2}.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Design~w device sizes and simulated operating point (PMOS values are magnitudes).}
-\label{tab:sizes}
+\caption{Design~2 device sizes and simulated operating point (PMOS values are magnitudes).}
+\label{tab:sizes2}
 \begin{tabular}{lcccccc}
 \toprule
 Device & $W/L$ ($\mu$m) & $m$ & $I_D (\mu A)$ & $|V_{GS}|$ (V) & $|V_{DS}|$ (V) & $|V_{DSAT}|$ (V)\\
@@ -319,33 +320,32 @@ M17, M18 CMFB replica  & 0.300/0.18 & 1 & 17.61 & -- & -- & --\\
 
 
 \subsection{Results}
-The simulated open loop frequency response was found to be 58.48dB with unity gain bandwidth of 146.73MHz. With the input transconductance of 3.259mS, the estimated output resistance is $R_out \approx A_0/gm_1 = 258.2 k \Omega$. Both the open loop gain and the unity gain bandwidth exceed the initial design calculations. 
+The simulated open loop frequency response was found to be 58.48dB with unity gain bandwidth of 146.73MHz. With the input transconductance of 3.259mS, the estimated output resistance is $R_{out} \approx A_0/g_{m1} = 258.2\,\mathrm{k}\Omega$. Both the open loop gain and the unity gain bandwidth exceed the initial design calculations. 
 
 
 
-Figure 6 shows the full transient response, where the inputs step in opposite direction to produce the differential output swing of $V_{pp}$. The differential output voltages were measured at 100ns and 195ns, +791.2mV and -793.6mV, resulting in a gain error of $0.95\%$. Using the $1\%$ settling tolerance relative to the output voltage, the amplifier settles 39.6ns after the falling step. The output common mode voltage is about 930mV.
+Fig.~\ref{fig:tran2} shows the full transient response, where the inputs step in opposite direction to produce the differential output swing of $1.6V_{pp}$. The differential output voltages were measured at 100ns and 195ns, +791.2mV and -793.6mV, resulting in a gain error of $0.95\%$. Using the $1\%$ settling tolerance relative to the output voltage, the amplifier settles 39.6ns after the falling step. The output common mode voltage is about 930mV.
 
 
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}[b]{0.613\linewidth}\centering
-\includegraphics[width=0.35\linewidth]{cropped/design2olgain.png}
-\caption{Open Loop gain of design 2.}
+\begin{subfigure}[b]{0.400\linewidth}\centering
+\includegraphics[width=\linewidth]{cropped/design2olgain.png}\caption{Open-loop gain}
 \end{subfigure}
-\begin{subfigure}[b]{0.367\linewidth}\centering
-\includegraphics[width=0.35\linewidth]{cropped/design2vout.png}
-\caption{Single ended Output voltage response Design 2.}
-\end{subfigure}\\[4pt]
-\begin{subfigure}[b]{0.367\linewidth}\centering
-\includegraphics[width=0.35\linewidth]{cropped/design2output.png}
-\caption{Design 2 differential output response and 1\% settling-time measurement.}
-\end{subfigure}\\[4pt]
-\begin{subfigure}[b]{0.50\linewidth}\centering
-\includegraphics[width=0.35\linewidth]{cropped/design2power.png}
-\caption{Transient supply current and average power consumption of design 2.}
+\hspace{0.02\linewidth}
+\begin{subfigure}[b]{0.486\linewidth}\centering
+\includegraphics[width=\linewidth]{cropped/design2output.png}\caption{Differential output and 1\% settling}
 \end{subfigure}
-\caption{Full-scale transient response (dashed line H1: $0.99\,V_F$).}
-\label{fig:tran}
+\\[4pt]
+\begin{subfigure}[b]{0.467\linewidth}\centering
+\includegraphics[width=\linewidth]{cropped/design2vout.png}\caption{Single-ended outputs}
+\end{subfigure}
+\hspace{0.02\linewidth}
+\begin{subfigure}[b]{0.419\linewidth}\centering
+\includegraphics[width=\linewidth]{cropped/design2power.png}\caption{Supply current and average power}
+\end{subfigure}
+\caption{Design~2 simulation results.}
+\label{fig:tran2}
 \end{figure}
 
 
@@ -361,7 +361,7 @@ The total average power consumption, is 1.420mW over the 200ns transient simulat
  & Specification & Result\\
 \midrule
 Gain error & $<2\%$ & 0.95\%\\
-Settling time (fall / rise) & 1\% & 39.6\,ns / 40\,ns\\
+1\% settling time (fall / rise) & $\le 40$\,ns & 39.6\,ns / 40\,ns\\
 Power & minimize & 1.42\,mW\\
 On-chip resistance & $\le 100$\,k$\Omega$ & 100\,k$\Omega$\\
 \bottomrule
@@ -373,21 +373,21 @@ On-chip resistance & $\le 100$\,k$\Omega$ & 100\,k$\Omega$\\
 %======================================================================
 Design~1: 4.62\,ns at 8.0\,mW. Design~2: 40\,ns at 1.42\,mW.
 
-\begin{center}
+\begin{center}\begin{minipage}{\linewidth}
 \centering\small
 \captionof{table}{Design~1 and Design~2 final results.}
-\begin{tabular}{lccr}
+\begin{tabular}{lccc}
 \toprule
  & Specification & Design~1 & Design~2\\
 \midrule
 Gain error & $<2\%$ & 1.43\% & 0.95\%\\
-Settling time (fall / rise) & Minimize Design 1 & 4.62\,ns / 4.62\,ns & 39.6\,ns / 40\,ns\\
-Power & Minimize Design 2 & 8.00\,mW & 1.42\,mW\\
+1\% settling time (fall / rise) & D1: minimize; D2: $\le 40$\,ns & 4.62\,ns / 4.62\,ns & 39.6\,ns / 40\,ns\\
+Power & D1: $\le 8$\,mW; D2: minimize & 8.00\,mW & 1.42\,mW\\
 On-chip resistance & $\le 100$\,k$\Omega$ & 99.91\,k$\Omega$ & 100\,k$\Omega$\\
-Input Current &  & 1.348mA & $218.1\mu A$\\
-Cascode Current &  & 0.708mA & $112.7\mu A$\\
+Input-pair current (per side) &  & 1.348\,mA & 0.218\,mA\\
+Cascode current (per side) &  & 0.708\,mA & 0.113\,mA\\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{minipage}\end{center}
 
 \end{document}
